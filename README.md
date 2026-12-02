@@ -10,7 +10,26 @@
 [![Sponsor](https://img.shields.io/badge/sponsor-shirokun20-ff69b4)](https://github.com/sponsors/shirokun20)
 [![M8ven Score](https://m8ven.ai/badge/mcp/shirokun20/kuron-security)](https://m8ven.ai/mcp/shirokun20/kuron-security?s=readme)
 
-**Evidence-first code security audits for AI coding agents.** Kuron Security turns read-only code evidence into a **3/3 unanimous `TRUE_POSITIVE`** verdict, an ASCII open-rail scorecard, a `source -> guard -> sink` advisory card, and SARIF 2.1.0 — with no proprietary `Workflow` tool required.
+**Review a pull request for security before you merge.** Kuron Security is an agent skill for read-only review of local code changes. Its Markdown report points to evidence in the code and records whether findings went through a verifier panel or a single pass. It also exports SARIF 2.1.0.
+
+## Quickstart
+
+[See an example report](examples/KURON-SECURITY-RESULTS.md) · [Check your agent's field-test status](#field-tested--audience-matrix-november-2026) · [Other installation options](#other-installation-options)
+
+From your project checkout, install the skill and select your coding agent:
+
+```bash
+npx skills add shirokun20/kuron-security --skill kuron-security
+```
+
+Open your agent in the same checkout, switch to the branch you want to review, and ask:
+
+```text
+Review this branch's changes against main with Kuron Security at low effort.
+Return a Markdown report with code evidence and the verification mode.
+```
+
+Use your PR's actual local base branch in place of `main` if it differs. Review the scope and verification mode at the preflight prompt before confirming.
 
 [![Kuron Security v2.3.2 demo](docs/assets/demo.gif)](docs/assets/demo-poster.png)
 
@@ -26,7 +45,7 @@ GIF blocked? Use the [static poster (`demo-poster.png`)](docs/assets/demo-poster
 | Invariant | How it is enforced |
 |---|---|
 | **Read-only across harnesses** | [`kuron_trace.py`](scripts/kuron_trace.py) is the binding gate: a fixed `git show`/`git grep`/`grep`/`nl`/`sed -n`/`sg` allowlist, per-argument flag policy, realpath confinement to the scan root, isolated git config, and a 256 KiB output cap. It runs on every host, not just where agent frontmatter is honored. |
-| **3/3 unanimous adversarial panel** | Three lenses — `REACHABILITY`, `IMPACT`, `DEFENSES` — must each return `TRUE_POSITIVE`. Any `FALSE_POSITIVE` or missing lens verdict discards the finding; severity may only be lowered, never raised. The badge is computed from observed R/I/D verdicts, never from a self-reported confidence field. |
+| **3/3 unanimous `TRUE_POSITIVE` quorum** | Three lenses — `REACHABILITY`, `IMPACT`, `DEFENSES` — must each return `TRUE_POSITIVE`. Any `FALSE_POSITIVE` or missing lens verdict discards the finding; severity may only be lowered, never raised. The badge is computed from observed R/I/D verdicts, never from a self-reported confidence field. |
 | **Zero unasked mutation** | Researchers and verifiers are read-only. Patch generators touch only isolated scratch clones. Kuron never applies, commits, pushes, or opens a PR without your explicit request. |
 | **Fail-closed redaction** | `redaction.json` must say `clean`; [`kuron_redaction.py`](scripts/kuron_redaction.py) also runs an independent secret-pattern scan in a staging directory, and artifacts are promoted atomically only after both gates pass. |
 | **Untrusted-data quarantine** | Repository text and diffs are fenced in `<untrusted_repository_data>` with control characters stripped. Prompt-injection attempts are recorded as `CWE-74` findings, never executed. |
@@ -35,7 +54,7 @@ GIF blocked? Use the [static poster (`demo-poster.png`)](docs/assets/demo-poster
 
 ## Why Kuron Security vs. a generic `"audit my code"` prompt?
 
-| Capability | Generic AI prompt | Proprietary-workflow plugin | 🛡️ **Kuron Security (`v2.3.2`)** |
+| Capability | Generic AI prompt | Proprietary-workflow plugin | 🛡️ **Kuron Security (`v2.3.3`)** |
 |---|---|---|---|
 | **Harnesses supported** | Any chat | Claude Code with the internal `Workflow` tool only | **Antigravity · omp · OpenCode · Codex · Claude Code · Cursor · Cline · Copilot CLI** |
 | **False-positive filtering** | ❌ Single LLM guess | ✅ 3-lens verifier panel | ✅ **3-lens adversarial panel (`R` · `I` · `D`), 3/3 unanimous to keep** |
@@ -46,7 +65,7 @@ GIF blocked? Use the [static poster (`demo-poster.png`)](docs/assets/demo-poster
 
 ---
 
-## Operating Tiers & Honest Provenance Labels (`v2.3.2`)
+## Operating Tiers & Honest Provenance Labels (`v2.3.3`)
 
 | Tier | Effort & shape | Isolation | Artifacts & review |
 |---|---|---|---|
@@ -62,17 +81,9 @@ GIF blocked? Use the [static poster (`demo-poster.png`)](docs/assets/demo-poster
 
 ---
 
-## Quickstart (30 seconds)
+## Other installation options
 
-### Option A — Universal 1-liner via `skills.sh`
-
-```bash
-npx skills add shirokun20/kuron-security --skill kuron-security -g -y
-```
-
-Detects and installs into **Antigravity, Claude Code, Codex, Cursor, OpenCode, Cline, Amp, Windsurf, Copilot, and 15+ agents**.
-
-### Option B — Claude Code / omp plugin marketplace
+### Claude Code / omp plugin marketplace
 
 ```text
 /plugin marketplace add shirokun20/kuron-security
@@ -86,18 +97,6 @@ Detects and installs into **Antigravity, Claude Code, Codex, Cursor, OpenCode, C
 | **Claude Code** | `~/.claude/skills` (or `.claude-plugin/plugin.json`) | `npx skills add shirokun20/kuron-security -a claude-code` |
 | **Codex** | `~/.codex/skills` | `npx skills add shirokun20/kuron-security -a codex` |
 | **OpenCode** | `~/.config/opencode/skills` or `<repo>/.opencode/skills` | `npx skills add shirokun20/kuron-security -a opencode` |
-
-### Trigger prompts
-
-```text
-Scan lib/core/services with Kuron Security at low effort.
-```
-```text
-Scan this branch's changes against main with Kuron Security.
-```
-```text
-Suggest patches for all findings in the latest Kuron Security report.
-```
 
 ---
 
@@ -150,6 +149,8 @@ These are real lines from the public-OSS run shown below (`validate` reported `{
 ---
 
 ## What You Get
+
+The report links each finding to code evidence, including the `source -> guard -> sink` path when available.
 
 ### 1. Alignment-safe open-rail CLI scorecard
 
