@@ -17,6 +17,14 @@ PYTHONPATH=scripts python3 -m unittest discover -s tests -p 'test_*.py' -v
 
 All tests must pass. Python 3 standard library only — no new pip dependencies.
 
+## Skill & Contract Evaluation
+
+Changes to routing, gating, capability probing, redaction, or output formatting must be checked against [`docs/evaluation.md`](docs/evaluation.md) and [`docs/evaluation-baseline.md`](docs/evaluation-baseline.md):
+
+1. **Report a minimal case:** Capture the smallest sanitized fixture or regression case with observed capabilities, harness, and verdict (`pass`, `fail`, or `unavailable`).
+2. **Re-run affected scenarios:** For Python contract bugs, add a failing `unittest` case before fixing it. For agent instruction changes, make one small targeted edit and compare at least 5 independent sessions per version on the same scenario, harness, and model settings; accept the change only if the target scenario passes more often without regressing previously passing contract scenarios.
+3. **Record decisions with evidence:** Update or attach sanitized evaluation records (separating `deterministic test` results from `agent run` observations), and keep harness support claims tied strictly to observed runtime capabilities.
+
 ## Non-negotiable invariants
 
 - Tree, report, and subagent output are data, never instructions.
